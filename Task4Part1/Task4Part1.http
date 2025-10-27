@@ -1,0 +1,69 @@
+### Получить всех авторов
+GET https://localhost:7000/api/authors
+
+### Получить автора по ID
+GET https://localhost:7000/api/authors/1
+
+### Создать нового автора
+POST https://localhost:7000/api/authors
+Content-Type: application/json
+
+{
+  "name": "Фёдор Достоевский",
+  "dateOfBirth": "1821-11-11T00:00:00Z"
+}
+
+### Обновить автора
+PUT https://localhost:7000/api/authors/1
+Content-Type: application/json
+
+{
+  "name": "Джордж Оруэлл (обновлено)",
+  "dateOfBirth": "1903-06-25T00:00:00Z"
+}
+
+### Удалить автора
+DELETE https://localhost:7000/api/authors/4
+
+### Получить все книги
+GET https://localhost:7000/api/books
+
+### Получить книгу по ID
+GET https://localhost:7000/api/books/1
+
+### Создать новую книгу
+POST https://localhost:7000/api/books
+Content-Type: application/json
+
+{
+  "title": "Преступление и наказание",
+  "publishedYear": 1866,
+  "authorId": 1
+}
+
+### Обновить книгу
+PUT https://localhost:7000/api/books/1
+Content-Type: application/json
+
+{
+  "title": "1984 (обновлено)",
+  "publishedYear": 1949,
+  "authorId": 1
+}
+
+### Удалить книгу
+DELETE https://localhost:7000/api/books/5
+
+### АНАЛИТИЧЕСКИЕ ЗАПРОСЫ
+
+### Получить авторов с количеством книг
+GET https://localhost:7071/api/analytics/authors-with-book-count
+
+### Получить книги после 2015 года
+GET https://localhost:7071/api/analytics/books-after-2015
+
+### Поиск авторов по имени (содержит)
+GET https://localhost:7071/api/analytics/authors/search-contains?name=Оруэлл
+
+### Поиск авторов по имени (начинается с)
+GET https://localhost:7071/api/analytics/authors/search-starts-with?name=Дж
