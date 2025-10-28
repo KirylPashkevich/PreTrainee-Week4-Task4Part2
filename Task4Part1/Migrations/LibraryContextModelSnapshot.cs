@@ -35,14 +35,26 @@ namespace Task4Part1.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name");
-
                     b.ToTable("Authors");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DateOfBirth = new DateTime(1775, 12, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "Jane Austen"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            DateOfBirth = new DateTime(1903, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Name = "George Orwell"
+                        });
                 });
 
             modelBuilder.Entity("Task4Part1.Models.Book", b =>
@@ -61,16 +73,30 @@ namespace Task4Part1.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
 
-                    b.HasIndex("PublishedYear");
-
                     b.ToTable("Books");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AuthorId = 1,
+                            PublishedYear = 0,
+                            Title = "Pride and Prejudice"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AuthorId = 2,
+                            PublishedYear = 0,
+                            Title = "1984"
+                        });
                 });
 
             modelBuilder.Entity("Task4Part1.Models.Book", b =>

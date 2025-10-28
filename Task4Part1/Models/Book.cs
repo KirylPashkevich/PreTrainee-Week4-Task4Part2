@@ -1,13 +1,19 @@
-﻿namespace Task4Part1.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Task4Part1.Models
 {
     public class Book
     {
         public int Id { get; set; }
-        public string Title { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(255)]
+        public string Title { get; set; }
+
+        [Range(1000, 2100)] 
         public int PublishedYear { get; set; }
+
         public int AuthorId { get; set; }
-        
-        // Навигационное свойство для связи с автором
-        public Author Author { get; set; } = null!;
+        public Author Author { get; set; } 
     }
 }

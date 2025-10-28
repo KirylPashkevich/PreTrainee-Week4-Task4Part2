@@ -1,12 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Task4Part1.Models;
 
 namespace Task4Part1.Storage
 {
-    public class LibraryContext: Microsoft.EntityFrameworkCore.DbContext
+    public class LibraryContext : DbContext
     {
-        public LibraryContext(DbContextOptions<LibraryContext> options)
-            : base(options)
+        public LibraryContext(DbContextOptions<LibraryContext> options) : base(options)
         {
         }
 
@@ -15,32 +15,22 @@ namespace Task4Part1.Storage
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
-
-            // Настройка связи один-ко-многим между Author и Book
+          
             modelBuilder.Entity<Book>()
-                .HasOne(b => b.Author)
+                .HasOne(b => b.Author) 
                 .WithMany(a => a.Books)
-                .HasForeignKey(b => b.AuthorId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(b => b.AuthorId);
 
-            // Настройка индексов для оптимизации запросов
-            modelBuilder.Entity<Author>()
-                .HasIndex(a => a.Name);
+         
+            modelBuilder.Entity<Author>().HasData(
+                new Author { Id = 1, Name = "Jane Austen", DateOfBirth = new DateTime(1775, 12, 16) },
+                new Author { Id = 2, Name = "George Orwell", DateOfBirth = new DateTime(1903, 6, 25) }
+            );
 
-            modelBuilder.Entity<Book>()
-                .HasIndex(b => b.PublishedYear);
-
-            // Настройка ограничений
-            modelBuilder.Entity<Author>()
-                .Property(a => a.Name)
-                .IsRequired()
-                .HasMaxLength(100);
-
-            modelBuilder.Entity<Book>()
-                .Property(b => b.Title)
-                .IsRequired()
-                .HasMaxLength(200);
+            modelBuilder.Entity<Book>().HasData(
+                new Book { Id = 1, Title = "Pride and Prejudice", AuthorId = 1 },
+                new Book { Id = 2, Title = "1984", AuthorId = 2 }
+            );
         }
     }
 }

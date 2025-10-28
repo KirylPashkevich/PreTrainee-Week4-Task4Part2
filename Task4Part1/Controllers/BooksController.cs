@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Task4Part1.Storage;
 using Task4Part1.Models;
-using Microsoft.EntityFrameworkCore;
+using Task4Part1.Services; 
 
 namespace Task4Part1.Controllers
 {
@@ -9,32 +8,29 @@ namespace Task4Part1.Controllers
     [Route("api/[controller]")]
     public class BooksController : ControllerBase
     {
-        private readonly LibraryContext _context;
+        private readonly IBookService _bookService;
+        private readonly IAuthorService _authorService;
 
-        public BooksController(LibraryContext context)
+        public BooksController(IBookService bookService, IAuthorService authorService)
         {
-            _context = context;
+            _bookService = bookService;
+            _authorService = authorService;
         }
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Book>>> GetAllBooks()
         {
-            var books = await _context.Books
-                .Include(b => b.Author)
-                .ToListAsync();
-            return Ok(books); 
+            return Ok(await _bookService.GetAllBooksAsync()); 
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<Book>> GetBookById(int id)
         {
-            var book = await _context.Books
-                .Include(b => b.Author)
-                .FirstOrDefaultAsync(b => b.Id == id);
+            var book = await _bookService.GetBookByIdAsync(id); 
 
             if (book == null)
             {
-                return NotFound(); 
+                return NotFound();
             }
 
             return Ok(book);
@@ -43,57 +39,44 @@ namespace Task4Part1.Controllers
         [HttpPost]
         public async Task<ActionResult<Book>> CreateBook([FromBody] Book newBook)
         {
-            var authorExists = await _context.Authors.AnyAsync(a => a.Id == newBook.AuthorId);
-            if (!authorExists)
+            try
             {
-                return BadRequest($"Автор с Id {newBook.AuthorId} не найден."); 
+                var createdBook = await _bookService.AddBookAsync(newBook); 
+                return CreatedAtAction(nameof(GetBookById), new { id = createdBook.Id }, createdBook);
             }
-
-            _context.Books.Add(newBook);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetBookById), new { id = newBook.Id }, newBook);
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message); 
+            }
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateBook(int id, [FromBody] Book updatedBook)
         {
-            var existingBook = await _context.Books.FindAsync(id);
-
-            if (existingBook == null)
+            try
             {
-                return NotFound();
+                updatedBook.Id = id; 
+                await _bookService.UpdateBookAsync(updatedBook); 
+                return NoContent();
             }
-
-            var authorExists = await _context.Authors.AnyAsync(a => a.Id == updatedBook.AuthorId);
-            if (!authorExists)
+            catch (ArgumentException ex)
             {
-                return BadRequest($"Автор с Id {updatedBook.AuthorId} не найден. Обновление невозможно.");
+                return NotFound(ex.Message); 
             }
-
-            existingBook.Title = updatedBook.Title;
-            existingBook.PublishedYear = updatedBook.PublishedYear;
-            existingBook.AuthorId = updatedBook.AuthorId;
-
-            await _context.SaveChangesAsync();
-
-            return NoContent(); 
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteBook(int id)
         {
-            var bookToRemove = await _context.Books.FindAsync(id);
-
-            if (bookToRemove == null)
+            try
             {
-                return NotFound();
+                await _bookService.DeleteBookAsync(id); 
+                return NoContent();
             }
-
-            _context.Books.Remove(bookToRemove);
-            await _context.SaveChangesAsync();
-
-            return NoContent(); 
+            catch (ArgumentException ex)
+            {
+                return NotFound(ex.Message); 
+            }
         }
     }
 }

@@ -1,98 +1,74 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Task4Part1.Storage;
 using Task4Part1.Models;
-using Microsoft.EntityFrameworkCore;
+using Task4Part1.Services;
 
 namespace Task4Part1.Controllers
 {
-   
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthorsController : ControllerBase 
+    public class AuthorsController : ControllerBase
     {
-        private readonly LibraryContext _context;
+        private readonly IAuthorService _authorService;
 
-        public AuthorsController(LibraryContext context)
+        public AuthorsController(IAuthorService authorService)
         {
-            _context = context;
+            _authorService = authorService;
         }
-      
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Author>>> GetAllAuthors()
         {
-            var authors = await _context.Authors
-                .Include(a => a.Books)
-                .ToListAsync();
+            var authors = await _authorService.GetAllAuthorsAsync();
             return Ok(authors);
         }
 
-       
         [HttpGet("{id}")]
         public async Task<ActionResult<Author>> GetAuthorById(int id)
         {
-            var author = await _context.Authors
-                .Include(a => a.Books)
-                .FirstOrDefaultAsync(a => a.Id == id);
+            var author = await _authorService.GetAuthorByIdAsync(id);
 
             if (author == null)
             {
-                
                 return NotFound();
             }
 
             return Ok(author);
         }
 
-       
         [HttpPost]
         public async Task<ActionResult<Author>> CreateAuthor([FromBody] Author newAuthor)
         {
-            _context.Authors.Add(newAuthor);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(nameof(GetAuthorById), new { id = newAuthor.Id }, newAuthor);
+            var createdAuthor = await _authorService.AddAuthorAsync(newAuthor);
+            return CreatedAtAction(nameof(GetAuthorById), new { id = createdAuthor.Id }, createdAuthor);
         }
 
-       
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateAuthor(int id, [FromBody] Author updatedAuthor)
         {
-            var existingAuthor = await _context.Authors.FindAsync(id);
-
-            if (existingAuthor == null)
+            try
             {
-                return NotFound();
+                updatedAuthor.Id = id;
+                await _authorService.UpdateAuthorAsync(updatedAuthor);
+                return NoContent();
             }
-            
-            existingAuthor.Name = updatedAuthor.Name;
-            existingAuthor.DateOfBirth = updatedAuthor.DateOfBirth;
-            
-            await _context.SaveChangesAsync();
-
-            return NoContent();
+            catch (ArgumentException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteAuthor(int id)
         {
-            var authorToRemove = await _context.Authors.FindAsync(id);
-
-            if (authorToRemove == null)
+            try
             {
-                return NotFound();
+                await _authorService.DeleteAuthorAsync(id);
+                return NoContent();
             }
-
-            // Проверяем, есть ли связанные книги
-            var hasBooks = await _context.Books.AnyAsync(b => b.AuthorId == id);
-            if (hasBooks)
+            catch (ArgumentException ex)
             {
-                return Conflict($"Невозможно удалить автора с Id {id}, так как у него есть связанные книги.");
+                return NotFound(ex.Message);
             }
-
-            _context.Authors.Remove(authorToRemove);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
         }
     }
 }
